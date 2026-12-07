@@ -10,8 +10,10 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     "pdf-form-server/**",
     "scripts/**",
+    "ecosystem.config.cjs",
   ]),
   {
+    files: ["**/*.{js,jsx,mjs,ts,tsx,mts,cts}"],
     rules: {
       "react-hooks/set-state-in-effect": "off",
       "react-hooks/use-memo": "off",
