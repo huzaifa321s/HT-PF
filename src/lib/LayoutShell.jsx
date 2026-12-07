@@ -1,13 +1,17 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { useEffect } from "react";
-import DashboardLayout from "@/components/DashboardLayout";
+import { useEffect, useState } from "react";
+import dynamic from "next/dynamic";
 import GlobalToast from "@/components/GlobalToast";
 import LoaderOverlay from "@/components/LoaderOverlay";
 import { useLoading } from "@/context/LoadingContext";
 import { setLoaderCallbacks } from "@/utils/axiosInstance";
 import React from "react";
+
+const DashboardLayout = dynamic(() => import("@/components/DashboardLayout"), {
+  ssr: false,
+});
 
 // ────────────────────────────────────────────────────────────────────────────
 // Error Boundary — if anything in the tree crashes, show an error UI
@@ -197,7 +201,8 @@ export default function LayoutShell({ children }) {
   const pathname = usePathname();
   const { isLoading, showLoader, hideLoader } = useLoading();
   const isPublic = PUBLIC_PATHS.includes(pathname);
-  
+  const [hasSessionUser, setHasSessionUser] = useState(false);
+
   // Check if current path is an editor path (including dynamic IDs)
   const isEditor = EDITOR_PATHS.some(path => pathname.startsWith(path));
 
@@ -205,8 +210,17 @@ export default function LayoutShell({ children }) {
     setLoaderCallbacks(showLoader, hideLoader);
   }, [showLoader, hideLoader]);
 
-  // Register PDF fonts on first client mount (lazy, never SSR, deferred to free up initial bandwidth)
   useEffect(() => {
+    try {
+      setHasSessionUser(Boolean(sessionStorage.getItem("user")));
+    } catch {
+      setHasSessionUser(false);
+    }
+  }, [pathname]);
+
+  // Register PDF fonts only on authenticated/editor routes (deferred to free up initial bandwidth)
+  useEffect(() => {
+    if (isPublic || pathname === "/docs") return;
     const timer = setTimeout(() => {
       if (typeof window !== "undefined" && "requestIdleCallback" in window) {
         window.requestIdleCallback(() => registerPdfFonts());
@@ -215,9 +229,9 @@ export default function LayoutShell({ children }) {
       }
     }, 3000); // 3-second delay
     return () => clearTimeout(timer);
-  }, []);
+  }, [isPublic, pathname]);
 
-  if (isPublic) {
+  if (isPublic || (pathname === "/docs" && !hasSessionUser)) {
     return <ErrorBoundary>{children}</ErrorBoundary>;
   }
 

@@ -1,5 +1,5 @@
 // src/utils/historyManager.js
-import { debounce } from "lodash";
+import debounce from "lodash.debounce";
 
 class HistoryManager {
   constructor() {

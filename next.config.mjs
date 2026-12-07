@@ -1,5 +1,6 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  poweredByHeader: false,
   // Allow large pages (PDF generation can produce large bundles)
   serverExternalPackages: [
     "@react-pdf/renderer",
@@ -47,6 +48,24 @@ const nextConfig = {
           {
             key: "Cross-Origin-Resource-Policy",
             value: "cross-origin",
+          },
+        ],
+      },
+      {
+        source: "/fonts/:path*",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=31536000, immutable",
+          },
+        ],
+      },
+      {
+        source: "/:all*(webp|png|jpg|jpeg|svg|ico|woff|woff2|otf|ttf)",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=31536000, immutable",
           },
         ],
       },

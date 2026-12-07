@@ -50,11 +50,17 @@ function generateModule() {
   console.log("[generate-base64-images] Generating relative asset paths and base64 embeds...");
 
   const exports = [];
+  const embeddedByFilename = new Map();
 
   for (const { varName, filename, embed } of IMAGE_FILES) {
     if (embed) {
-      const dataUrl = getBase64DataUrl(filename);
-      exports.push(`export const ${varName} = "${dataUrl}";`);
+      if (embeddedByFilename.has(filename)) {
+        exports.push(`export const ${varName} = ${embeddedByFilename.get(filename)};`);
+      } else {
+        const dataUrl = getBase64DataUrl(filename);
+        embeddedByFilename.set(filename, varName);
+        exports.push(`export const ${varName} = "${dataUrl}";`);
+      }
     } else {
       exports.push(`export const ${varName} = "/${filename}";`);
     }
