@@ -3,7 +3,7 @@ module.exports = {
     {
       name: 'ht-pf-production',
       script: 'server.js',
-      cwd: 'E:\\websites\\proposalmaker\\HT-PF',
+      cwd: 'C:\\Websites\\HT-PF',
       instances: 1,
       exec_mode: 'fork',
       autorestart: true,
